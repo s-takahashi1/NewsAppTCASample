@@ -8,7 +8,7 @@
 import Foundation
 
 struct Article: Equatable, Identifiable, Codable {
-    let id: String
+    let id = UUID()
     let title: String
     let description: String?
     let url: String
@@ -16,7 +16,7 @@ struct Article: Equatable, Identifiable, Codable {
     let publishedAt: String
 
     enum CodingKeys: String, CodingKey {
-        case id, title, description, url, urlToImage, publishedAt
+        case title, description, url, urlToImage, publishedAt
     }
 }
 

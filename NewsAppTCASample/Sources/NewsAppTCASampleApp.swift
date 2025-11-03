@@ -6,12 +6,17 @@
 //
 
 import SwiftUI
+import ComposableArchitecture
 
 @main
 struct NewsAppTCASampleApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ArticleListView(
+                store: Store(initialState: ArticleListFeature.State()) {
+                    ArticleListFeature()._printChanges()
+                }
+            )
         }
     }
 }

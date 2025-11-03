@@ -17,7 +17,7 @@ extension NewsAPIClient: DependencyKey {
     static let liveValue = Self(
             fetchTopHeadlines: {
                 let apiKey = ""
-                let url = URL(string: "https://newsapi.org/v2/top-headlines?country=us&apiKey=\(apiKey)")!
+                let url = URL(string: "https://newsapi.org/v2/top-headlines?sortBy=popularity&q=sports&apiKey=\(apiKey)")!
                 let (data, _) = try await URLSession.shared.data(from: url)
                 let response = try JSONDecoder().decode(NewsResponse.self, from: data)
                 return response.articles
@@ -28,7 +28,6 @@ extension NewsAPIClient: DependencyKey {
     static var mockArticles: [Article] {
         [
             Article(
-                id: "1",
                 title: "Sample News 1",
                 description: "This is a sample news article for testing.",
                 url: "https://example.com/1",
@@ -36,7 +35,6 @@ extension NewsAPIClient: DependencyKey {
                 publishedAt: "2025-11-03T10:00:00Z"
             ),
             Article(
-                id: "2",
                 title: "Sample News 2",
                 description: "Another sample article.",
                 url: "https://example.com/2",
