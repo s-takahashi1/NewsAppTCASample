@@ -17,6 +17,7 @@ struct ArticleListFeature {
         var isLoading = false
         var errorMessage: String?
 
+        @Presents var alert: AlertState<Action.Alert>?
         @Presents var destination: Destination.State?
     }
 
@@ -25,8 +26,10 @@ struct ArticleListFeature {
         case onAppear
         case articlesResponse(Result<[Article], Error>)
         case articleTapped(Article)
-        case dismissError
+        case alert(PresentationAction<Alert>)
         case destination(PresentationAction<Destination.Action>)
+
+        enum Alert: Equatable {}
     }
 
     // MARK: - Dependencies
@@ -52,21 +55,29 @@ struct ArticleListFeature {
 
             case .articlesResponse(.failure(let error)):
                 state.isLoading = false
-                state.errorMessage = error.localizedDescription
+                state.alert = AlertState {
+                    TextState("Error")
+                } actions: {
+                    ButtonState(role: .cancel) {
+                        TextState("OK")
+                    }
+                } message: {
+                    TextState(error.localizedDescription)
+                }
                 return .none
 
             case let .articleTapped(article):
                 state.destination = .detail(.init(article: article))
                 return .none
 
-            case .dismissError:
-                state.errorMessage = nil
+            case .alert:
                 return .none
 
             case .destination:
                 return .none
             }
         }
+        .ifLet(\.$alert, action: \.alert)
         .ifLet(\.$destination, action: \.destination)
     }
 }

@@ -27,28 +27,14 @@ struct ArticleListView: View {
         }
         .overlay {
             if store.isLoading {
-                ProgressView("読み込み中...")
+                ProgressView("読み込み中")
             }
         }
         .navigationTitle("ヘッドライン")
         .onAppear {
             store.send(.onAppear)
         }
-        .alert(
-            "Error",
-            isPresented: Binding(
-                get: { store.errorMessage != nil },
-                set: { if !$0 { store.send(.dismissError) } }
-            )
-        ) {
-            Button("OK") {
-                store.send(.dismissError)
-            }
-        } message: {
-            if let error = store.errorMessage {
-                Text(error)
-            }
-        }
+        .alert($store.scope(state: \.alert, action: \.alert))
         .sheet(
             item: $store.scope(state: \.destination?.detail, action: \.destination.detail)
         ) { detailStore in
