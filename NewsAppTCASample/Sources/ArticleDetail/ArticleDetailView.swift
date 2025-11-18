@@ -22,7 +22,6 @@ struct ArticleDetailView: View {
                         case .empty:
                             ProgressView()
                                 .frame(maxWidth: .infinity, minHeight: 180)
-
                         case .success(let image):
                             image
                                 .resizable()
@@ -46,25 +45,38 @@ struct ArticleDetailView: View {
                     }
                     .padding(.bottom, 16)
                 }
-
                 Text(store.article.title)
                     .font(.title)
                     .bold()
-
                 if let desc = store.article.description {
                     Text(desc)
                         .font(.body)
                 }
-
-                Link("記事を開く", destination: URL(string: store.article.url)!)
-                    .font(.headline)
-                    .padding(.top, 12)
-
+                if let url = URL(string: store.article.url) {
+                    Link(destination: url) {
+                        HStack {
+                            Text("記事の続きを読む")
+                            Image(systemName: "arrow.up.right.square")
+                        }
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color.accentColor.opacity(0.1))
+                        .cornerRadius(10)
+                    }
+                    .padding(.top, 8)
+                }
                 Spacer()
             }
             .padding()
         }
         .navigationTitle("記事詳細")
-        .onAppear { store.send(.onAppear) }
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("閉じる") {
+                    store.send(.closeButtonTapped)
+                }
+            }
+        }
     }
 }

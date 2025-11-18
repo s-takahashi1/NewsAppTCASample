@@ -16,14 +16,16 @@ struct ArticleDetailFeature {
     }
 
     enum Action {
-        case onAppear
+        case closeButtonTapped
     }
+
+    @Dependency(\.dismiss) var dismiss
 
     var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
-            case .onAppear:
-                return .none
+            case .closeButtonTapped:
+                return .run { _ in await dismiss() }
             }
         }
     }
