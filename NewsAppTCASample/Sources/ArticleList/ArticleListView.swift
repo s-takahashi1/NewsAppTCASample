@@ -9,7 +9,7 @@ import ComposableArchitecture
 import SwiftUI
 
 struct ArticleListView: View {
-    let store: StoreOf<ArticleListFeature>
+    @Bindable var store: StoreOf<ArticleListFeature>
 
     var body: some View {
         List {
@@ -47,6 +47,13 @@ struct ArticleListView: View {
         } message: {
             if let error = store.errorMessage {
                 Text(error)
+            }
+        }
+        .sheet(
+            item: $store.scope(state: \.destination?.detail, action: \.destination.detail)
+        ) { detailStore in
+            NavigationStack {
+                ArticleDetailView(store: detailStore)
             }
         }
     }

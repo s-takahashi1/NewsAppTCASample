@@ -16,6 +16,8 @@ struct ArticleListFeature {
         var articles: [Article] = []
         var isLoading = false
         var errorMessage: String?
+
+        @Presents var destination: Destination.State?
     }
 
     // MARK: - Action
@@ -24,6 +26,7 @@ struct ArticleListFeature {
         case articlesResponse(Result<[Article], Error>)
         case articleTapped(Article)
         case dismissError
+        case destination(PresentationAction<Destination.Action>)
     }
 
     // MARK: - Dependencies
@@ -52,12 +55,27 @@ struct ArticleListFeature {
                 state.errorMessage = error.localizedDescription
                 return .none
 
-            case .articleTapped:
+            case let .articleTapped(article):
+                state.destination = .detail(.init(article: article))
                 return .none
+
             case .dismissError:
                 state.errorMessage = nil
                 return .none
+
+            case .destination:
+                return .none
             }
         }
+        .ifLet(\.$destination, action: \.destination)
     }
 }
+
+extension ArticleListFeature {
+    @Reducer
+    enum Destination {
+        case detail(ArticleDetailFeature)
+    }
+}
+
+extension ArticleListFeature.Destination.State: Equatable {}
